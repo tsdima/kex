@@ -883,7 +883,7 @@ void k_set_title(k_context* ctx, DWORD titleaddr, int cp)
     if(win!=0)
     {
         Xutf8SetWMProperties(display, win, ctx->window_title, NULL, NULL, 0, NULL, NULL, NULL);
-        k_event_redraw(ctx);
+        k_draw_window_intern(ctx,1);
     }
 }
 
