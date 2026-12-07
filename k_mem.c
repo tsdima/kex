@@ -580,7 +580,10 @@ void k_load_fsbase()
 
 void k_set_fsbase()
 {
-    arch_prctl(ARCH_SET_FS, (QWORD)TLS_BASE);
+    __asm__ __volatile__ (
+        "mov $0x1f, %%ax\n"
+        "mov %%ax, %%fs\n" : : : "ax"
+    );
 }
 
 #endif
