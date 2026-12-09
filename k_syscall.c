@@ -323,6 +323,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
         {
             k_timespec now,timeout; DWORD x,y; QWORD q; int err=0; KERNEL_MEM* km = kernel_mem();
             k_context* ctx = g_slot+slot; DWORD f_nr = *eax;
+            static DWORD switch_count=0; ++switch_count;
             switch(*eax)
             {
             case -1:
@@ -521,7 +522,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
                 case 4: *eax = k_get_skin_height(); break;
                 case 5: k_get_desktop_rect(&x,&y,eax,ebx); *eax |= x<<16; *ebx |= y<<16; break;
                 case 6: k_set_desktop_rect(*ecx>>16, *edx>>16, *ecx&0xFFFF, *edx&0xFFFF); break;
-                case 7: strcpy((char*)user_pb(*ecx), "/sys/DEFAULT.SKN"); break;
+                case 7: k_get_skin_margins(eax, ebx); break;
                 case 8: *eax = k_load_skin(ctx, user_pb(*ecx)); break;
                 default: err = 1; break;
                 }
@@ -615,8 +616,8 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
             case 68:
                 switch(*ebx)
                 {
-                case 0: sched_yield(); break;
-                case 1: usleep(1); break;
+                case 0: *eax = switch_count; break;
+                case 1: sched_yield(); break;
                 case 11: *eax = k_heap_init(); break;
                 case 12: *eax = k_heap_alloc(*ecx); break;
                 case 13: *eax = k_heap_free(*ecx); break;

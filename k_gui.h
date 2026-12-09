@@ -101,6 +101,7 @@ void k_get_image(k_context* ctx, int x, int y, DWORD width, DWORD height, BYTE* 
 
 void k_set_skin(BYTE* skin);
 DWORD k_get_skin_height();
+void k_get_skin_margins(DWORD* leftright, DWORD* topbottom);
 void k_get_skin_colors(BYTE* buf, DWORD size);
 void k_get_client_rect(k_context* ctx, DWORD* x, DWORD* y, DWORD* w, DWORD* h);
 

@@ -140,6 +140,12 @@ void k_define_skin_button(k_context* ctx, K_SKIN_BUTTON* b, DWORD width, DWORD h
 
 DWORD k_get_skin_height() { return skin_params.height; }
 
+void k_get_skin_margins(DWORD* leftright, DWORD* topbottom)
+{
+    *leftright = *(DWORD*)&skin_params.rmargin;
+    *topbottom = *(DWORD*)&skin_params.bmargin;
+}
+
 void k_get_skin_colors(BYTE* buf, DWORD size)
 {
     if (size>skin_params.dtpfsize) size = skin_params.dtpfsize;
