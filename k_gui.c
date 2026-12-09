@@ -146,6 +146,12 @@ void k_get_skin_margins(DWORD* leftright, DWORD* topbottom)
     *topbottom = *(DWORD*)&skin_params.bmargin;
 }
 
+void k_set_skin_colors(BYTE* buf, DWORD size)
+{
+    if (size>skin_params.dtpfsize) size = skin_params.dtpfsize;
+    memcpy(skin_params.dtp, buf, size);
+}
+
 void k_get_skin_colors(BYTE* buf, DWORD size)
 {
     if (size>skin_params.dtpfsize) size = skin_params.dtpfsize;

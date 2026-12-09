@@ -137,6 +137,10 @@ void k_kernel_mem_init()
     k_kernel_mem->keyboard_country = 1;
     k_kernel_mem->keyboard_language = 1;
     k_kernel_mem->mouse_dbl_click_delay = 50;
+    k_kernel_mem->mouse_speed = 4;
+    k_kernel_mem->mouse_speed_up = 3;
+    k_kernel_mem->button_style = 1;
+    k_kernel_mem->font_size = 9;
     k_kernel_mem->pci_enabled = 1;
 }
 

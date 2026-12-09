@@ -121,8 +121,6 @@ void* k_malloc_wrap(DWORD size)
     return malloc(size);
 }
 
-DWORD k_load_dll(k_context* ctx, BYTE* name, int cp);
-
 void k_link_imports(k_context* ctx, DWORD imports)
 {
     char libname[128] = "/sys/lib/";

@@ -413,6 +413,14 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
                 case 4: *eax = 1<<30; break; // CPU idle clocks
                 case 5: *eax = 1<<30; break; // CPU clock
                 case 7: *eax = km->active_slot; break;
+                case 8:
+                    switch(*ecx)
+                    {
+                    case 1: *eax = km->disable_speaker; break;
+                    case 2: km->disable_speaker ^= 1; break;
+                    default: err = 1; break;
+                    }
+                    break;
                 case 9: k_shutdown(ctx); break;
                 case 10: k_minimize_window(ctx); break;
                 case 13: {
@@ -430,6 +438,10 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
                 case 19: // mouse settings
                     switch(*ecx)
                     {
+                    case 0: *eax = km->mouse_speed; break;
+                    case 1: km->mouse_speed = *edx; break;
+                    case 2: *eax = km->mouse_speed_up; break;
+                    case 3: km->mouse_speed_up = *edx; break;
                     case 4: k_move_mouse(*edx>>16, *edx&0xFFFF); break;
                     case 6: *eax = km->mouse_dbl_click_delay; break;
                     case 7: km->mouse_dbl_click_delay = *edx&255; break;
@@ -445,6 +457,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
                 {
                 case 2: *eax = k_set_keyboard_layout(*ecx, *edx); break;
                 case 5: *eax = k_set_keyboard_lang(*ecx); break;
+                case 11: break; // enable lowlevel HD access, deprecated
                 case 12: *eax = 0; km->pci_enabled = *ecx; break;
                 default: err = 1; break;
                 }
@@ -527,12 +540,18 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
             case 48:
                 switch(*ebx)
                 {
+                case 1: km->button_style = *ecx; break;
+                case 2: k_set_skin_colors(user_pb(*ecx), *edx); break;
                 case 3: k_get_skin_colors(user_pb(*ecx), *edx); break;
                 case 4: *eax = k_get_skin_height(); break;
                 case 5: k_get_desktop_rect(&x,&y,eax,ebx); *eax |= x<<16; *ebx |= y<<16; break;
                 case 6: k_set_desktop_rect(*ecx>>16, *edx>>16, *ecx&0xFFFF, *edx&0xFFFF); break;
                 case 7: k_get_skin_margins(eax, ebx); break;
                 case 8: *eax = k_load_skin(ctx, user_pb(*ecx)); break;
+                case 9: *eax = km->font_smooth; break;
+                case 10: km->font_smooth = *ecx&0xFF; break;
+                case 11: *eax = km->font_size; break;
+                case 12: km->font_size = *ecx&0xFF; break;
                 default: err = 1; break;
                 }
                 break;
@@ -546,7 +565,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
             case 55:
                 // fn 55.55: play a melody on the PC speaker. kex synthesizes
                 // a square wave and pipes it to PulseAudio.
-                if (*ebx == 55) *eax = k_speaker_play(user_pb(*esi));
+                if (*ebx == 55) { if(!km->disable_speaker) *eax = k_speaker_play(user_pb(*esi)); }
                 else err = 1;
                 break;
             case 54:

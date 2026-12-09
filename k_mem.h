@@ -106,6 +106,12 @@ typedef struct
     int mouse_y;
     int mouse_dbl_click_delay;
     k_timespec mouse_dbl_click_timeout;
+    DWORD mouse_speed;
+    DWORD mouse_speed_up;
+    DWORD button_style;
+    BYTE font_smooth;
+    BYTE font_size;
+    BYTE disable_speaker;
     WORD desktop_left;
     WORD desktop_top;
     WORD desktop_right;
