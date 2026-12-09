@@ -181,6 +181,15 @@ void k_kill_by_slot(DWORD slot)
     kill(ctx->pid, SIGKILL);
 }
 
+void k_shutdown(k_context* ctx)
+{
+    k_context* slot = g_slot;
+    for(DWORD i=1; i<MAX_CHILD; ++i)
+        if(slot[i].tid && slot[i].tid!=ctx->tid)
+            kill(slot[i].pid, SIGKILL);
+    exit(0);
+}
+
 void k_update_memusage(k_context* ctx)
 {
     ctx->memsize = k_mem_get_size();
@@ -404,7 +413,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
                 case 4: *eax = 1<<30; break; // CPU idle clocks
                 case 5: *eax = 1<<30; break; // CPU clock
                 case 7: *eax = km->active_slot; break;
-                case 9: exit(0); break; // shutdown/reboot -> just exit kex
+                case 9: k_shutdown(ctx); break;
                 case 10: k_minimize_window(ctx); break;
                 case 13: {
                     BYTE* p = user_pb(*ecx);
