@@ -121,6 +121,30 @@ void* k_malloc_wrap(DWORD size)
     return malloc(size);
 }
 
+DWORD k_load_dll(k_context* ctx, BYTE* name, int cp);
+
+void k_link_imports(k_context* ctx, DWORD imports)
+{
+    char libname[128] = "/sys/lib/";
+    for(KEX_LIB* lib = (KEX_LIB*)user_pb(imports); lib->entries; ++lib)
+    {
+        char* name = user_pb(lib->name);
+        strncpy(libname+9, name, 110);
+        DWORD exports = k_load_dll(ctx, libname, 0);
+        if (exports!=0)
+        {
+            KEX_EXPORT* exp = (KEX_EXPORT*)user_pb(exports);
+            for(DWORD* sym = (DWORD*)user_pb(lib->entries); *sym; ++sym)
+            {
+                name = user_pb(*sym); KEX_EXPORT* x=exp;
+                for(; x->name && strcasecmp(name, user_pb(x->name)); ++x);
+                if(x->name)
+                    *sym = x->addr;
+            }
+        }
+    }                    
+}
+
 void* k_load(k_context* ctx, BYTE* name, int cp, void*(*_mem_alloc)(DWORD), DWORD* exports, DWORD* psize)
 {
     void* mem = NULL; if(_mem_alloc == NULL) _mem_alloc = k_malloc_wrap;
@@ -171,6 +195,8 @@ void* k_load(k_context* ctx, BYTE* name, int cp, void*(*_mem_alloc)(DWORD), DWOR
             coff_parse((COFF_HEADER*)unpacked, (BYTE*)mem, NULL);
             coff_parse((COFF_HEADER*)unpacked, (BYTE*)mem, exports);
             //fclose(fp); fp=fopen("../0_unpacked","wb"); fwrite(mem,size,1,fp);
+            free(unpacked);
+            fclose(fp);
         }
         else
         {
@@ -185,15 +211,23 @@ void* k_load(k_context* ctx, BYTE* name, int cp, void*(*_mem_alloc)(DWORD), DWOR
             if(unpacked)
             {
                 memcpy(mem, unpacked, size);
+                free(unpacked);
             }
             else
             {
                 fseek(fp, 0, SEEK_SET);
                 fread(mem, 1, size, fp);
             }
+            fclose(fp);
+            if(memcmp(hdr.magic,"MENUET01",8) == 0 && hdr.u.menuet.version==2 && hdr.u.menuet.ext.kx.magic==0x584B)
+            {
+                DWORD ptr = hdr.u.menuet.ext.kx.ptr[0];
+                if(hdr.u.menuet.ext.kx.flags==0x40 && ptr!=0)
+                {
+                    k_link_imports(ctx, ptr);
+                }
+            }
         }
-        if(unpacked) free(unpacked);
-        fclose(fp);
     }
 #ifdef _DEBUG
     else
@@ -251,12 +285,13 @@ void k_exec(k_context* ctx, char* kexfile, char* args)
 void k_start_thread(DWORD eip, DWORD esp)
 {
 #ifdef __x86_64__
-    k_set_fsbase();
      __asm__ __volatile__ (
         "mov $0x17, %%ax\n"
         "mov %%ax, %%ds\n"
         "mov %%ax, %%es\n"
         "mov %%ax, %%ss\n"
+        "mov $0x1f, %%ax\n"
+        "mov %%ax, %%fs\n"
         "push %0\n"
         "lretl\n" : :
         "r" (k_stub_jmp(eip, esp)+0xf00000000) : "ax"

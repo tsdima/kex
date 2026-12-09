@@ -14,6 +14,22 @@ typedef struct
             DWORD stack_pos;
             DWORD args_buf;
             DWORD path_buf;
+            union
+            {
+                struct
+                {
+                    DWORD magic;
+                    DWORD flags;
+                    DWORD ptr[1];
+                } kx;
+                struct
+                {
+                    DWORD subvers;
+                    DWORD idata;
+                    DWORD idata_end;
+                    DWORD main;
+                } m02;
+            } ext;
         } menuet;
         struct
         {
@@ -22,6 +38,18 @@ typedef struct
         } kpck;
     } u;
 } KEX_FILE_HDR;
+
+typedef struct
+{
+    DWORD entries;
+    DWORD name;
+} KEX_LIB;
+
+typedef struct
+{
+    DWORD name;
+    DWORD addr;
+} KEX_EXPORT;
 
 typedef struct
 {
