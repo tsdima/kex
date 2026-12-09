@@ -862,7 +862,7 @@ void k_window(k_context* ctx, int x, int y, DWORD width, DWORD height, DWORD col
             if((color&0x10000000)!=0 && titleaddr!=0)
             {
                 char* title = (char*)k_strdup(user_pb(titleaddr),-1,3);
-                if(strcmp(ctx->window_title, title)!=0)
+                if(ctx->window_title==NULL || strcmp(ctx->window_title, title)!=0)
                 {
                     if(ctx->window_title) free(ctx->window_title); ctx->window_title = title;
                     Xutf8SetWMProperties(display, win, ctx->window_title, NULL, NULL, 0, NULL, NULL, NULL);
