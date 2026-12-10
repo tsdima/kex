@@ -290,6 +290,8 @@ void k_start_thread(DWORD eip, DWORD esp)
         "mov %%ax, %%ss\n"
         "mov $0x1f, %%ax\n"
         "mov %%ax, %%fs\n"
+        "xor %%eax, %%eax\n"
+        "mov %%eax, %%ebp\n"
         "push %0\n"
         "lretl\n" : :
         "r" (k_stub_jmp(eip, esp)+0xf00000000) : "ax"
@@ -303,6 +305,8 @@ void k_start_thread(DWORD eip, DWORD esp)
         "mov %ax, %ss\n"
         "mov $0x1f, %ax\n"
         "mov %ax, %fs\n"
+        "xor %eax, %eax\n"
+        "mov %eax, %ebp\n"
         "jmp $0x0f, $0x3FFFF000\n"
     );
 #endif
