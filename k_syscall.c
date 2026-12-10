@@ -208,7 +208,6 @@ DWORD k_new_thread(k_context* ctx, DWORD slot, DWORD eip, DWORD esp)
     msg_t msg;
     msg_clone(&msg, slot, eip, esp);
     write_msg(ipc_server, &msg);
-    usleep(10000);
     do k_process_ipc_event(ctx, &msg); while(msg.type!=MSGTYPE_REPLY);
     return ctx->retcode;
 }
