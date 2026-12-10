@@ -79,7 +79,9 @@ void do_run(msg_t* msg, int fd)
             close(pair[1]); ipc_server = pair[0];
             if(msg->type==MSGTYPE_RUN)
             {
-                int shmid = find_free(kernel_mem()->shmtc, MAX_CHILD);
+                int* shmtc = kernel_mem()->shmtc;
+                int shmid = find_free(shmtc, MAX_CHILD);
+                if (shmid<0) exit(0); else shmtc[shmid] = 1;
                 k_mem_init(shmid);
                 k_gui_init();
                 k_syscall_init();
