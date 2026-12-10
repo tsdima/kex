@@ -130,6 +130,8 @@ typedef struct
     DWORD pci_enabled;
     DWORD clipboard_count;
     BYTE debug_board[DEBUG_BOARD_LEN];
+    DWORD dtp_ok;
+    DWORD skin_dtp[48];
 } KERNEL_MEM;
 
 void k_printf(char* fmt, ...);

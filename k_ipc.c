@@ -83,7 +83,7 @@ void k_process_ipc_event(k_context* ctx, msg_t* msg)
             }
             break;
         case MSGTYPE_LOAD_SKIN:
-            k_set_skin(k_skin_open());
+            k_set_skin(k_skin_open(),1);
             k_event_redraw(ctx);
             break;
         }

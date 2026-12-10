@@ -84,7 +84,7 @@ void do_run(msg_t* msg, int fd)
                 k_gui_init();
                 k_syscall_init();
                 k_sound_init();
-                k_set_skin(k_skin_open());
+                k_set_skin(k_skin_open(),0);
                 k_set_slot(newslot, shmid, msg->u.run.buf);
                 if(fd>0) write_msg(fd, &rply);
                 k_exec(g_slot+newslot, msg->u.run.buf, msg->u.run.args==0?NULL:msg->u.run.buf+msg->u.run.args);
@@ -96,7 +96,7 @@ void do_run(msg_t* msg, int fd)
                 k_gui_init();
                 k_syscall_init();
                 k_sound_init();
-                k_set_skin(k_skin_open());
+                k_set_skin(k_skin_open(),0);
                 k_set_slot_from(newslot, msg->u.clone.slot);
                 if(fd>0) write_msg(fd, &rply);
                 k_start_thread(msg->u.clone.eip, msg->u.clone.esp);

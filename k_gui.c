@@ -100,7 +100,7 @@ void k_pixmap_setimage(kpixmap* pm, BYTE* image, int width, int height)
     pm->img = XCreateImage(display, DefaultVisual(display, 0), 24, ZPixmap, 0, (char*)image32, width, height, 32, 0);
 }
 
-void k_set_skin(BYTE* skin)
+void k_set_skin(BYTE* skin, DWORD set_dtp)
 {
     K_SKIN_HDR* header = (K_SKIN_HDR*)skin;
     if (header==NULL || header->magic != 0x4e494b53 || header->version!=1) k_panic("Skin loading error");
@@ -110,6 +110,10 @@ void k_set_skin(BYTE* skin)
     K_SKIN_BMPDEF* bitmap = (K_SKIN_BMPDEF*)(skin+header->bitmaps);
 
     skin_params = *params;
+
+    KERNEL_MEM* km = kernel_mem();
+    if (km->dtp_ok==0) km->dtp_ok = set_dtp = 1;
+    if (set_dtp) memcpy(km->skin_dtp, skin_params.dtp, skin_params.dtpfsize);
 
     for(; button->type!=0; ++button)
     {
@@ -148,14 +152,17 @@ void k_get_skin_margins(DWORD* leftright, DWORD* topbottom)
 
 void k_set_skin_colors(BYTE* buf, DWORD size)
 {
+    if (size>196) size = 196;
     if (size>skin_params.dtpfsize) size = skin_params.dtpfsize;
     memcpy(skin_params.dtp, buf, size);
+    memcpy(kernel_mem()->skin_dtp, buf, size);
 }
 
 void k_get_skin_colors(BYTE* buf, DWORD size)
 {
+    if (size>196) size = 196;
     if (size>skin_params.dtpfsize) size = skin_params.dtpfsize;
-    memcpy(buf, skin_params.dtp, size);
+    memcpy(buf, kernel_mem()->skin_dtp, size);
 }
 
 void k_get_client_rect(k_context* ctx, DWORD* x, DWORD* y, DWORD* w, DWORD* h)
@@ -448,7 +455,7 @@ void k_draw_window_intern(k_context* ctx, int onlyframe)
     if(ctx->window_title!=NULL)
     {
         k_draw_text_intern(ctx, skin_params.lmargin, (skin_params.height-14)/2, (BYTE*)ctx->window_title, -1, 0, 3, 0, 0,
-            skin_params.dtpfsize<5*sizeof(DWORD)?0:skin_params.dtp[4], 0);
+            skin_params.dtpfsize<5*sizeof(DWORD)?0:kernel_mem()->skin_dtp[4], 0);
     }
 
     // Client area

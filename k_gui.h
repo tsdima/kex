@@ -25,7 +25,7 @@ typedef struct
     K_SKIN_COLORS acolor;
     K_SKIN_COLORS icolor;
     DWORD dtpfsize;
-    DWORD dtp[10];
+    DWORD dtp[48];
 } K_SKIN_PARAMS;
 
 typedef struct
@@ -99,7 +99,7 @@ void k_set_desktop_rect(WORD left, WORD top, WORD right, WORD bottom);
 DWORD k_get_pixel(k_context* ctx, int x, int y);
 void k_get_image(k_context* ctx, int x, int y, DWORD width, DWORD height, BYTE* img);
 
-void k_set_skin(BYTE* skin);
+void k_set_skin(BYTE* skin, DWORD set_dtp);
 DWORD k_get_skin_height();
 void k_get_skin_margins(DWORD* leftright, DWORD* topbottom);
 void k_set_skin_colors(BYTE* buf, DWORD size);

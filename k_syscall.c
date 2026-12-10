@@ -190,6 +190,14 @@ void k_shutdown(k_context* ctx)
     exit(0);
 }
 
+void k_redraw_all_wins()
+{
+    k_context* slot = g_slot;
+    for(DWORD i=1; i<MAX_CHILD; ++i)
+        if(slot[i].tid && (slot[i].event_mask&K_EVMASK_REDRAW)!=0)
+            slot[i].event_pending |= K_EVMASK_REDRAW;
+}
+
 void k_update_memusage(k_context* ctx)
 {
     ctx->memsize = k_mem_get_size();
@@ -200,6 +208,7 @@ DWORD k_new_thread(k_context* ctx, DWORD slot, DWORD eip, DWORD esp)
     msg_t msg;
     msg_clone(&msg, slot, eip, esp);
     write_msg(ipc_server, &msg);
+    usleep(10000);
     do k_process_ipc_event(ctx, &msg); while(msg.type!=MSGTYPE_REPLY);
     return ctx->retcode;
 }
@@ -540,6 +549,7 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
             case 48:
                 switch(*ebx)
                 {
+                case 0: if(*ecx==0) k_redraw_all_wins(); break;
                 case 1: km->button_style = *ecx; break;
                 case 2: k_set_skin_colors(user_pb(*ecx), *edx); break;
                 case 3: k_get_skin_colors(user_pb(*ecx), *edx); break;

@@ -148,6 +148,8 @@ void k_kernel_mem_cleanup()
 {
     k_shmem_unlink(KERNEL_SHMEM, k_shmid);
     k_shmem_unlink(SKIN_SHMEM, k_shmid);
+    for(int i=0; i<MAX_USM; ++i)
+        k_shmem_unlink(USER_SHMEM, i);
 }
 
 KERNEL_MEM* kernel_mem()
