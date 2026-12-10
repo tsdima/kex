@@ -1,0 +1,17 @@
+{
+    // See https://go.microsoft.com/fwlink/?LinkId=733558
+    // for the documentation about the tasks.json format
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "make",
+            "type": "shell",
+            "command": "gcc -DSCREEN_WIDTH=1920 -DSCREEN_HEIGHT=1080 -D_DEBUG -g -O0 -o Debug/kex main.c k_*.c -lX11 -lXrender -lrt -llzma -ldl -lpulse-simple -lpulse -lpthread -D_GNU_SOURCE",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}
