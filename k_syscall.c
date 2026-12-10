@@ -735,9 +735,12 @@ void OnSigSegv(int sig, siginfo_t* info, void* extra)
         k_debug_printf("EBP : %08X EIP : %08X ESP : %08X\n", *ebp, (DWORD)R_IP, (DWORD)R_SP);
         k_debug_printf("Flags : %08X CS: 0x%08X (application)\n", (DWORD)R_FL, R_CS);
         k_debug_printf("Stack dump:\n");
-        k_debug_printf("[ESP+00]: %08X [ESP+04]: %08X [ESP+08]: %08X\n", stk[0], stk[1], stk[2]);
-        k_debug_printf("[ESP+12]: %08X [ESP+16]: %08X [ESP+20]: %08X\n", stk[3], stk[4], stk[5]);
-        k_debug_printf("[ESP+24]: %08X [ESP+28]: %08X [ESP+32]: %08X\n", stk[6], stk[7], stk[8]);
+        if (R_SP+36<k_mem_get_size())
+        {
+            k_debug_printf("[ESP+00]: %08X [ESP+04]: %08X [ESP+08]: %08X\n", stk[0], stk[1], stk[2]);
+            k_debug_printf("[ESP+12]: %08X [ESP+16]: %08X [ESP+20]: %08X\n", stk[3], stk[4], stk[5]);
+            k_debug_printf("[ESP+24]: %08X [ESP+28]: %08X [ESP+32]: %08X\n", stk[6], stk[7], stk[8]);
+        }
         k_debug_printf("destroy app object\n");
         printf("Process: %.12s\n", g_slot[slot].name);
     }
